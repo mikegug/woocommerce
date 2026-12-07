@@ -44,13 +44,6 @@ class WC_Form_Handler {
 	private static $cancel_order_redirect_pending = false;
 
 	/**
-	 * Whether add_expired_form_notice() has already passed its notice to wc_add_notice() in this request.
-	 *
-	 * @var bool
-	 */
-	private static $expired_form_notice_added = false;
-
-	/**
 	 * Hook in methods.
 	 */
 	public static function init() {
@@ -1749,8 +1742,9 @@ class WC_Form_Handler {
 	}
 
 	/**
-	 * Tell the customer to resubmit a My Account form whose nonce check failed, for example because the page
-	 * holding the form came from a cache older than the nonce lifetime.
+	 * Tell the customer to resubmit a My Account form whose nonce check failed, for example because the tab
+	 * was left open past the nonce lifetime or, for login and registration, the WooCommerce session's
+	 * customer ID changed after the page loaded.
 	 *
 	 * @param string $nonce_field Name of the form's own nonce field.
 	 */
@@ -1760,16 +1754,7 @@ class WC_Form_Handler {
 			return;
 		}
 
-		$message = __( 'Your session has expired. Please try again.', 'woocommerce' );
-
-		// wc_has_notice() alone misses the notice once a woocommerce_add_error filter has changed its text,
-		// so the flag keeps it to one per request.
-		if ( self::$expired_form_notice_added || wc_has_notice( $message, 'error' ) ) {
-			return;
-		}
-
-		self::$expired_form_notice_added = true;
-		wc_add_notice( $message, 'error' );
+		wc_add_notice( __( 'Your session has expired. Please try again.', 'woocommerce' ), 'error' );
 	}
 }
 
